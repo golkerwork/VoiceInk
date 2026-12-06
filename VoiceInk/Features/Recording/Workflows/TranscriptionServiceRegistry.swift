@@ -80,7 +80,8 @@ class TranscriptionServiceRegistry {
 
     /// Whether the resolved transcription configuration should use real-time transcription.
     func shouldUseRealtimeTranscription(for configuration: TranscriptionRuntimeConfiguration) -> Bool {
-        configuration.isRealtimeEnabled
+        // Cloud streaming is refused in local builds, so those models fall through to the blocked file path.
+        configuration.isRealtimeEnabled && LocalOnlyPolicy.allows(configuration.model.provider)
     }
 
     func cleanup() async {

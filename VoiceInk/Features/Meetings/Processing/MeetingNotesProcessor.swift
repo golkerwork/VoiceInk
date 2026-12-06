@@ -308,7 +308,9 @@ struct MeetingNotesProcessor {
     /// The chat model that writes meeting notes: the selected AI provider, or the local Ollama model the
     /// installer set up when the selected provider can only clean up dictation (VoiceInk Refine) or isn't set up.
     static func notesModel(for aiService: AIService) -> (provider: AIProvider, model: String)? {
-        if aiService.selectedProvider != .voiceInkRefine, aiService.isAPIKeyValid {
+        if LocalOnlyPolicy.allows(aiService.selectedProvider), aiService.selectedProvider != .voiceInkRefine,
+            aiService.isAPIKeyValid
+        {
             return (aiService.selectedProvider, aiService.currentModel)
         }
         let defaults = UserDefaults.standard

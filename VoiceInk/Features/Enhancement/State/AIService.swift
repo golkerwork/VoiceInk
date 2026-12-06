@@ -258,7 +258,7 @@ class AIService: ObservableObject {
 
     var connectedProviders: [AIProvider] {
         AIProvider.allCases.filter { provider in
-            guard provider.supportsEnhancement else {
+            guard provider.supportsEnhancement, LocalOnlyPolicy.allows(provider) else {
                 return false
             }
 
@@ -346,11 +346,13 @@ class AIService: ObservableObject {
         }
 
         if let savedProvider = userDefaults.string(forKey: "selectedAIProvider"),
-            let provider = AIProvider(rawValue: savedProvider)
+            let provider = AIProvider(rawValue: savedProvider),
+            LocalOnlyPolicy.allows(provider)
         {
             self.selectedProvider = provider
         } else {
-            self.selectedProvider = .gemini
+            // Local builds start on (and fall back to) Ollama, the model the installer sets up.
+            self.selectedProvider = LocalOnlyPolicy.isEnforced ? .ollama : .gemini
         }
 
         if selectedProvider.requiresAPIKey {
