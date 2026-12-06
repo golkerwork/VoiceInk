@@ -80,10 +80,22 @@ struct MeetingNotesProcessor {
         guard !mySamples.isEmpty || !otherSamples.isEmpty else {
             throw MeetingNotesError.noAudioRecorded
         }
-        let mixedURL = input.recording.directory.appendingPathComponent("meeting.wav")
+        // The playable copy in History is compressed (about 15 MB per hour instead of 115 MB); WAV is the fallback.
         // Mixing an hour of audio takes a moment, so keep it off the main thread.
-        try await Task.detached(priority: .utility) {
-            try AudioProcessor().saveSamplesAsWav(samples: Self.mix(mySamples, otherSamples), to: mixedURL)
+        let directory = input.recording.directory
+        let sampleRate = Self.sampleRate
+        let mixedURL = try await Task.detached(priority: .utility) { () throws -> URL in
+            let mixed = Self.mix(mySamples, otherSamples)
+            let compressedURL = directory.appendingPathComponent(MeetingAudioStorage.mixedFileName)
+            do {
+                try MeetingAudioStorage.writeCompressed(samples: mixed, sampleRate: sampleRate, to: compressedURL)
+                return compressedURL
+            } catch {
+                try? FileManager.default.removeItem(at: compressedURL)
+                let wavURL = directory.appendingPathComponent(MeetingAudioStorage.legacyMixedFileName)
+                try AudioProcessor().saveSamplesAsWav(samples: mixed, to: wavURL)
+                return wavURL
+            }
         }.value
 
         let serviceRegistry = TranscriptionServiceRegistry(
@@ -187,6 +199,15 @@ struct MeetingNotesProcessor {
         modelContext.insert(transcription)
         try modelContext.save()
         NotificationCenter.default.post(name: .transcriptionCreated, object: transcription)
+
+        // Only now that the transcript and notes are saved, apply the user's choice for the raw call tracks.
+        let policy = MeetingAudioStorage.rawAudioPolicy
+        if policy != .keep {
+            onPhase(String(localized: "Tidying up meeting audio…"))
+            await Task.detached(priority: .utility) {
+                MeetingAudioStorage.applyRawAudioPolicy(policy, in: directory)
+            }.value
+        }
         return transcription
     }
 

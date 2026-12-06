@@ -1,3 +1,4 @@
+import AppKit
 import SwiftData
 import SwiftUI
 
@@ -11,6 +12,13 @@ struct MeetingsView: View {
     )
     private var meetings: [Transcription]
     @State private var expandedMeetingID: UUID?
+    @Environment(\.modelContext) private var modelContext
+    @AppStorage(MeetingAudioStorage.rawAudioPolicyKey)
+    private var rawAudioPolicy: MeetingAudioStorage.RawAudioPolicy = .keep
+    @State private var storageBytes: Int64?
+    @State private var isTidying = false
+    @State private var showsTidyConfirmation = false
+    @State private var tidyResult: String?
 
     var body: some View {
         ScrollView {
@@ -24,6 +32,7 @@ struct MeetingsView: View {
                 )
 
                 controlCard
+                storageCard
                 meetingsList
             }
             .padding(24)
@@ -49,6 +58,148 @@ struct MeetingsView: View {
         }
         .padding(16)
         .background(AppCardBackground())
+    }
+
+    // MARK: - Storage
+
+    private var storageCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Meeting audio")
+                    .font(.system(size: 13.5, weight: .semibold))
+                Spacer()
+                if let storageBytes {
+                    Text(
+                        String(
+                            format: String(localized: "%@ on this Mac"),
+                            ByteCountFormatter.string(fromByteCount: storageBytes, countStyle: .file)
+                        )
+                    )
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                }
+            }
+
+            Picker("Raw call audio after notes are written", selection: $rawAudioPolicy) {
+                ForEach(MeetingAudioStorage.RawAudioPolicy.allCases) { policy in
+                    Text(policy.title).tag(policy)
+                }
+            }
+
+            Text("Transcripts, notes and a small playable copy of every meeting are always kept.")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 10) {
+                Button("Apply to Past Meetings…") {
+                    showsTidyConfirmation = true
+                }
+                .disabled(rawAudioPolicy == .keep || isTidying || meetingNotes.state != .idle)
+
+                Button("Show in Finder") {
+                    try? FileManager.default.createDirectory(
+                        at: MeetingAudioStorage.meetingsDirectory,
+                        withIntermediateDirectories: true
+                    )
+                    NSWorkspace.shared.open(MeetingAudioStorage.meetingsDirectory)
+                }
+
+                if isTidying {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+                if let tidyResult {
+                    Text(tidyResult)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(16)
+        .background(AppCardBackground())
+        .task {
+            await refreshStorageSize()
+        }
+        .confirmationDialog(
+            rawAudioPolicy == .delete
+                ? "Delete the raw call audio of past meetings?"
+                : "Compress the raw call audio of past meetings?",
+            isPresented: $showsTidyConfirmation
+        ) {
+            Button(
+                rawAudioPolicy == .delete ? "Delete Raw Audio" : "Compress",
+                role: rawAudioPolicy == .delete ? .destructive : nil
+            ) {
+                applyToPastMeetings()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                rawAudioPolicy == .delete
+                    ? "This can't be undone. Transcripts, notes and a small playable copy stay. Recordings that never got notes are compressed, not deleted."
+                    : "Transcripts, notes and playback stay. Recordings that never got notes are compressed too, never deleted."
+            )
+        }
+    }
+
+    private func refreshStorageSize() async {
+        storageBytes = await Task.detached(priority: .utility) {
+            MeetingAudioStorage.size(of: MeetingAudioStorage.meetingsDirectory)
+        }.value
+    }
+
+    /// Applies the chosen setting to meetings recorded before it was set.
+    private func applyToPastMeetings() {
+        let policy = rawAudioPolicy
+        var linked: [String: Transcription] = [:]
+        for meeting in meetings {
+            guard let audioFileURL = meeting.audioFileURL, let url = URL(string: audioFileURL) else { continue }
+            linked[url.deletingLastPathComponent().standardizedFileURL.path] = meeting
+        }
+        let meetingsWithNotes = linked
+        let linkedPaths = Set(linked.keys)
+        let sizeBefore = storageBytes
+
+        isTidying = true
+        tidyResult = nil
+
+        Task {
+            let converted = await Task.detached(priority: .utility) { () -> [String: URL] in
+                var converted: [String: URL] = [:]
+                for folder in MeetingAudioStorage.meetingFolders() {
+                    let path = folder.standardizedFileURL.path
+                    let hasNotes = linkedPaths.contains(path)
+                    // A recording without notes may be the only copy of that call: compress it, never delete it.
+                    MeetingAudioStorage.applyRawAudioPolicy(hasNotes ? policy : .compress, in: folder)
+
+                    let wavURL = folder.appendingPathComponent(MeetingAudioStorage.legacyMixedFileName)
+                    if hasNotes, FileManager.default.fileExists(atPath: wavURL.path),
+                        let compressedURL = try? MeetingAudioStorage.compressFile(at: wavURL)
+                    {
+                        converted[path] = compressedURL
+                    }
+                }
+                return converted
+            }.value
+
+            for (path, url) in converted {
+                if let meeting = meetingsWithNotes[path] {
+                    meeting.audioFileURL = url.absoluteString
+                }
+            }
+            try? modelContext.save()
+
+            await refreshStorageSize()
+            isTidying = false
+            if let sizeBefore, let storageBytes, sizeBefore > storageBytes {
+                tidyResult = String(
+                    format: String(localized: "Freed %@"),
+                    ByteCountFormatter.string(fromByteCount: sizeBefore - storageBytes, countStyle: .file)
+                )
+            } else {
+                tidyResult = String(localized: "Done")
+            }
+        }
     }
 
     @ViewBuilder

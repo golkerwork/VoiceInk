@@ -74,7 +74,7 @@ final class TranscriptionAutoCleanupService {
             let url = URL(string: urlString)
         {
             do {
-                try FileManager.default.removeItem(at: url)
+                try MeetingAudioStorage.removeAudio(at: url)
             } catch {
                 logger.error("Failed to delete audio file: \(error, privacy: .public)")
             }
@@ -151,7 +151,7 @@ private actor TranscriptionCleanupWorker {
                 let url = URL(string: urlString),
                 FileManager.default.fileExists(atPath: url.path)
             {
-                try? FileManager.default.removeItem(at: url)
+                try? MeetingAudioStorage.removeAudio(at: url)
             }
             modelContext.delete(transcription)
         }

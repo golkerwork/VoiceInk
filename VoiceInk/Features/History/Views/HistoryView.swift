@@ -349,7 +349,7 @@ struct HistoryView: View {
     private func performDeletion(for transcription: Transcription) {
         if let url = transcription.availableHistoryAudioURL {
             do {
-                try FileManager.default.removeItem(at: url)
+                try MeetingAudioStorage.removeAudio(at: url)
             } catch {
                 print("Error deleting audio file: \(error.localizedDescription)")
             }

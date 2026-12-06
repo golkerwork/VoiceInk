@@ -208,9 +208,6 @@ final class MeetingNotesCoordinator: ObservableObject {
     private static func newMeetingDirectory() -> URL {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("com.prakashjoshipax.VoiceInk")
-            .appendingPathComponent("Meetings")
-            .appendingPathComponent(formatter.string(from: Date()))
+        return MeetingAudioStorage.meetingsDirectory.appendingPathComponent(formatter.string(from: Date()))
     }
 }
