@@ -15,6 +15,7 @@ extension AIService {
         localUserPrompt: String? = nil,
         timeout: TimeInterval = 30
     ) async throws -> AIChatCompletionResult {
+        guard LocalOnlyPolicy.allows(provider) else { throw LocalOnlyError() }
         let resolvedModel = modelName?.isEmpty == false ? modelName! : selectedModel(for: provider)
 
         let result: String

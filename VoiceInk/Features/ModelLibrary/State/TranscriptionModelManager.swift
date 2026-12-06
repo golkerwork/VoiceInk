@@ -5,7 +5,9 @@ import os
 @MainActor
 class TranscriptionModelManager: ObservableObject {
     @Published var currentTranscriptionModel: (any TranscriptionModel)?
-    @Published var allAvailableModels: [any TranscriptionModel] = TranscriptionModelRegistry.models
+    @Published var allAvailableModels: [any TranscriptionModel] = TranscriptionModelRegistry.models.filter {
+        LocalOnlyPolicy.allows($0.provider)
+    }
 
     private weak var whisperModelManager: WhisperModelManager?
     private weak var fluidAudioModelManager: FluidAudioModelManager?
@@ -130,7 +132,7 @@ class TranscriptionModelManager: ObservableObject {
     func refreshAllAvailableModels() {
         let currentSelection = currentTranscriptionModel?.selectionKey
             ?? UserDefaults.standard.string(forKey: "CurrentTranscriptionModel")
-        var models = TranscriptionModelRegistry.models
+        var models = TranscriptionModelRegistry.models.filter { LocalOnlyPolicy.allows($0.provider) }
 
         for whisperModel in whisperModelManager?.availableModels ?? [] {
             if !models.contains(where: { $0.name == whisperModel.name }) {
