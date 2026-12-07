@@ -15,6 +15,19 @@ class CustomVocabularyService {
         return "Important Vocabulary: \(wordsText)"
     }
 
+    /// The dictionary as a short comma-separated list for Whisper's prompt. Whisper only reads about
+    /// 224 tokens of prompt, so the list is capped.
+    func whisperHint(from context: ModelContext, maxCharacters: Int = 400) -> String {
+        guard let words = getCustomVocabularyWords(from: context) else { return "" }
+        var hint = ""
+        for word in words {
+            let next = hint.isEmpty ? word : "\(hint), \(word)"
+            if next.count > maxCharacters { break }
+            hint = next
+        }
+        return hint
+    }
+
     private func getCustomVocabularyWords(from context: ModelContext) -> [String]? {
         let descriptor = FetchDescriptor<VocabularyWord>(sortBy: [SortDescriptor(\VocabularyWord.word)])
 
