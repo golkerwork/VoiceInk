@@ -33,9 +33,11 @@ ensure_keychain() {
         security create-keychain -p "$(cat "$PASSWORD_FILE")" "$KEYCHAIN" || return 1
     fi
 
-    # No automatic locking, then unlock for this run.
-    security set-keychain-settings "$KEYCHAIN" || return 1
+    # Unlock first: changing the settings of a locked keychain pops up a password dialog,
+    # and an unanswered dialog made signing give up ("User canceled the operation").
     security unlock-keychain -p "$(cat "$PASSWORD_FILE")" "$KEYCHAIN" || return 1
+    # Then turn off automatic locking. Not fatal: signing works as long as the keychain is unlocked.
+    security set-keychain-settings "$KEYCHAIN" || log "Could not turn off auto-lock for the signing keychain; continuing."
 
     # codesign only finds identities in keychains on the user's search list.
     if ! security list-keychains -d user | grep -q "mywhisper-signing"; then
