@@ -361,13 +361,30 @@ struct MeetingNotesProcessor {
             systemPrompt += "\n\nSpell these names and terms exactly as written: \(vocabulary)"
         }
 
-        let notes = try await aiService.completeChat(
+        var notes = try await aiService.completeChat(
             provider: provider,
             modelName: model,
             messages: [.user(source)],
             systemPrompt: systemPrompt,
             timeout: Self.summaryTimeout
         )
+
+        // Never translate: if the notes came back in another language, ask once more, naming the language.
+        if let language = CleanupLanguageGuard.dominantLanguage(of: transcript),
+            CleanupLanguageGuard.switchedLanguage(from: transcript, to: notes)
+        {
+            let languageName =
+                Locale(identifier: "en").localizedString(forLanguageCode: language.rawValue) ?? language.rawValue
+            logger.notice("Meeting notes switched language; retrying in \(languageName, privacy: .public)")
+            notes = try await aiService.completeChat(
+                provider: provider,
+                modelName: model,
+                messages: [.user(source)],
+                systemPrompt: systemPrompt
+                    + "\n\nIMPORTANT: The meeting was in \(languageName). Write every word of the notes in \(languageName). Do not translate.",
+                timeout: Self.summaryTimeout
+            )
+        }
         return AIEnhancementOutputFilter.filter(notes).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
