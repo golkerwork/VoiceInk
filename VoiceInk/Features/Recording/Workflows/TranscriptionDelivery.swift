@@ -177,7 +177,13 @@ final class TranscriptionDelivery {
         Task { @MainActor in
             let pasteOutcome = await pasteTask.value
 
-            if sendKey.isEnabled && pasteOutcome.result.didPostPasteCommand {
+            guard pasteOutcome.result.didPostPasteCommand else {
+                // Never press Return after a paste that didn't happen, and never fail silently.
+                Self.showPasteFailed(textToPaste)
+                return
+            }
+
+            if sendKey.isEnabled {
                 try? await Task.sleep(nanoseconds: 150_000_000)
                 if let generation = pasteOutcome.autoLearnGeneration {
                     await AutoLearnService.shared.cancelForAutoSend(generation: generation)
@@ -185,6 +191,36 @@ final class TranscriptionDelivery {
                 CursorPaster.performSendKey(sendKey)
             }
         }
+    }
+
+    /// Keeps the text on the clipboard and tells the user, instead of losing the dictation silently.
+    private static func showPasteFailed(_ text: String) {
+        _ = ClipboardManager.setClipboard(text)
+
+        guard !AXIsProcessTrusted() else {
+            NotificationManager.shared.showNotification(
+                title: String(localized: "Couldn't paste. Your text is on the clipboard, press ⌘V."),
+                type: .warning,
+                duration: 8
+            )
+            return
+        }
+
+        NotificationManager.shared.showNotification(
+            title: String(
+                localized: "Couldn't paste: turn on Accessibility for VoiceInk. Your text is on the clipboard, press ⌘V."
+            ),
+            type: .warning,
+            duration: 10,
+            actionButton: (
+                label: String(localized: "Open Settings"),
+                action: {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            )
+        )
     }
 
     private func deliverableText(from text: String) -> String {

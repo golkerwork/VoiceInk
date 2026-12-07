@@ -115,7 +115,8 @@ class CursorPaster {
             autoLearnGeneration = nil
         }
         let clipboardRestoreTask: Task<Void, Never>?
-        if shouldRestoreClipboard, let pasteboard {
+        // When the paste didn't go through, leave the text on the clipboard so the user can press Cmd+V.
+        if shouldRestoreClipboard, pasteResult.didPostPasteCommand, let pasteboard {
             clipboardRestoreTask = scheduleClipboardRestore(
                 savedContents,
                 expectedText: textToDeliver,
