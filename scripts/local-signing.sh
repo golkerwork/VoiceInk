@@ -114,11 +114,14 @@ sign_app() {
 
     # Nested code first (frameworks, XPC services, helpers), keeping each one's own entitlements,
     # then the app itself with the app's entitlements.
+    # Keep codesign's own messages in a log, so a failure says why instead of failing silently.
+    local signing_log="$STATE_DIR/signing.log"
+    : > "$signing_log"
     if codesign --force --deep --sign "$IDENTITY_NAME" --keychain "$KEYCHAIN" \
-            --preserve-metadata=identifier,entitlements,flags,runtime "$copy" >/dev/null 2>&1 \
+            --preserve-metadata=identifier,entitlements,flags,runtime "$copy" >>"$signing_log" 2>&1 \
         && codesign --force --sign "$IDENTITY_NAME" --keychain "$KEYCHAIN" \
-            --options runtime --entitlements "$entitlements" "$copy" >/dev/null 2>&1 \
-        && codesign --verify --deep --strict "$copy" >/dev/null 2>&1; then
+            --options runtime --entitlements "$entitlements" "$copy" >>"$signing_log" 2>&1 \
+        && codesign --verify --deep --strict "$copy" >>"$signing_log" 2>&1; then
         rm -rf "$app"
         mv "$copy" "$app"
         log "Signed with \"$IDENTITY_NAME\"."
@@ -126,7 +129,9 @@ sign_app() {
     fi
 
     rm -rf "$copy"
-    log "Signing failed; keeping the ad-hoc build."
+    log "Signing failed; keeping the ad-hoc build. codesign said:"
+    tail -n 5 "$signing_log" | sed 's/^/      /'
+    log "(Full details: $signing_log)"
     return 1
 }
 
