@@ -195,13 +195,10 @@ class TranscriptionPipeline {
                         let enhancementResult = try await enhancementService.enhance(
                             textForAI,
                             configuration: resolvedEnhancementConfiguration,
-                            contextSnapshot: contextSnapshot
+                            contextSnapshot: contextSnapshot,
+                            keepOriginalLanguage: !shouldRespondInRecorder
                         )
-                        let enhancedText = CleanupLanguageGuard.resolvedText(
-                            original: textForAI,
-                            cleaned: enhancementResult.text,
-                            promptId: resolvedEnhancementConfiguration.prompt?.id
-                        )
+                        let enhancedText = enhancementResult.text
                         transcription.enhancedText = enhancedText
                         transcription.promptName =
                             enhancementResult.promptName ?? resolvedEnhancementConfiguration.prompt?.title
