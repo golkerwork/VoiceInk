@@ -392,7 +392,8 @@ class AIEnhancementService: ObservableObject {
     func enhance(
         _ text: String,
         configuration: EnhancementRuntimeConfiguration,
-        contextSnapshot: RecordingContextSnapshot? = nil
+        contextSnapshot: RecordingContextSnapshot? = nil,
+        keepOriginalLanguage: Bool = true
     ) async throws -> AIEnhancementResult {
         let startTime = Date()
         let promptName = configuration.prompt?.title
@@ -406,8 +407,12 @@ class AIEnhancementService: ObservableObject {
             )
             let endTime = Date()
             let duration = endTime.timeIntervalSince(startTime)
+            // Never translate: if the model answered in another language, keep what was dictated.
+            let guardedText = keepOriginalLanguage
+                ? CleanupLanguageGuard.resolvedText(original: text, cleaned: requestResult.text)
+                : requestResult.text
             return AIEnhancementResult(
-                text: requestResult.text,
+                text: guardedText,
                 duration: duration,
                 promptName: promptName,
                 systemMessage: requestResult.systemMessage,
