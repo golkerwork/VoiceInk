@@ -8,6 +8,8 @@ class WhisperTranscriptionService: TranscriptionService {
     private let logger = Logger(subsystem: "com.prakashjoshipax.voiceink", category: "WhisperTranscriptionService")
     private let modelsDirectory: URL
     private weak var modelProvider: (any WhisperModelProvider)?
+    /// Dictionary words to hint Whisper with, so names come out right the first time.
+    var vocabularyHint: (@MainActor () -> String)?
 
     init(modelsDirectory: URL, modelProvider: (any WhisperModelProvider)? = nil) {
         self.modelsDirectory = modelsDirectory
@@ -59,7 +61,11 @@ class WhisperTranscriptionService: TranscriptionService {
 
         // Set prompt
         await whisperContext.setLanguage(context.language)
-        await whisperContext.setPrompt(context.prompt ?? "")
+        let vocabulary = await vocabularyHint?() ?? ""
+        let prompt = [context.prompt ?? "", vocabulary]
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        await whisperContext.setPrompt(prompt)
 
         // Transcribe
         let success = await whisperContext.fullTranscribe(samples: data)

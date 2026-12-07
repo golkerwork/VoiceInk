@@ -10,10 +10,15 @@ class TranscriptionServiceRegistry {
     private let modelContext: ModelContext
     private let logger = Logger(subsystem: "com.prakashjoshipax.voiceink", category: "TranscriptionServiceRegistry")
 
-    private(set) lazy var localTranscriptionService = WhisperTranscriptionService(
-        modelsDirectory: modelsDirectory,
-        modelProvider: modelProvider
-    )
+    private(set) lazy var localTranscriptionService: WhisperTranscriptionService = {
+        let service = WhisperTranscriptionService(
+            modelsDirectory: self.modelsDirectory,
+            modelProvider: self.modelProvider
+        )
+        let modelContext = self.modelContext
+        service.vocabularyHint = { CustomVocabularyService.shared.whisperHint(from: modelContext) }
+        return service
+    }()
     private(set) lazy var cloudTranscriptionService = CloudTranscriptionService(modelContext: modelContext)
     private(set) lazy var nativeAppleTranscriptionService = NativeAppleTranscriptionService()
     private(set) lazy var fluidAudioTranscriptionService = FluidAudioTranscriptionService()
