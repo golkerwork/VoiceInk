@@ -16,7 +16,8 @@ cd "$(dirname "$0")/.."
 NOTARY_PROFILE="${MYWHISPER_NOTARY_PROFILE:-MyWhisper-Notary}"
 ENTITLEMENTS="$PWD/VoiceInk/VoiceInk.local.entitlements"
 WORK_DIR="$PWD/.release-build"
-APP_NAME="VoiceInk.app"
+APP_NAME="VoiceInk.app"            # what make local produces
+PUBLIC_APP_NAME="My Whisper.app"   # what people see in the DMG and Applications
 VOLUME_NAME="My Whisper"
 
 log() { printf '==> %s\n' "$*"; }
@@ -91,7 +92,7 @@ release() {
     log "Making $dmg"
     local stage="$WORK_DIR/dmg"
     mkdir -p "$stage"
-    ditto "$app" "$stage/$APP_NAME"
+    ditto "$app" "$stage/$PUBLIC_APP_NAME"
     ln -s /Applications "$stage/Applications"
     rm -f "$dmg"
     hdiutil create -volname "$VOLUME_NAME" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
