@@ -181,7 +181,7 @@ final class MeetingNotesCoordinator: ObservableObject {
 
     private func showPermissionHelp() {
         NotificationManager.shared.showNotification(
-            title: String(localized: "Allow Screen & System Audio Recording for VoiceInk to take meeting notes"),
+            title: String(localized: "Allow Screen & System Audio Recording for My Whisper to take meeting notes"),
             type: .warning,
             duration: 10,
             actionButton: (
