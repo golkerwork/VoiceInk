@@ -26,6 +26,16 @@ ensure_keychain() {
     mkdir -p "$STATE_DIR"
     chmod 700 "$STATE_DIR"
 
+    # If the saved password no longer opens the private keychain, the pair is out of step and no
+    # typed password can fix it. Keep the old keychain as a backup and start a fresh pair. It only
+    # ever holds the "My Whisper Local Signing" certificate, nothing of the user's.
+    if [ -f "$KEYCHAIN" ] && [ -s "$PASSWORD_FILE" ] \
+        && ! security unlock-keychain -p "$(cat "$PASSWORD_FILE")" "$KEYCHAIN" 2>/dev/null; then
+        local backup="$KEYCHAIN.unusable-$(date +%Y%m%d-%H%M%S)"
+        log "The signing keychain's saved password no longer works; making a new one (old one kept at $backup)."
+        mv "$KEYCHAIN" "$backup" || return 1
+    fi
+
     if [ ! -f "$KEYCHAIN" ] || [ ! -s "$PASSWORD_FILE" ]; then
         log "Creating a private keychain for the signing certificate..."
         rm -f "$KEYCHAIN"
