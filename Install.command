@@ -93,6 +93,9 @@ if [ "$AD_HOC_SIGNED" = true ]; then
 fi
 
 echo "==> Installing to /Applications..."
+APP_ID="com.golkerwork.mywhisper"
+# Quit the running copy, whether it has the new ID or the old upstream one.
+osascript -e "quit app id \"$APP_ID\"" >/dev/null 2>&1 || true
 osascript -e 'quit app id "com.prakashjoshipax.VoiceInk"' >/dev/null 2>&1 || true
 sleep 1
 rm -rf "/Applications/VoiceInk.app"
@@ -105,13 +108,13 @@ NEW_REQUIREMENT=$(codesign -dr - "/Applications/VoiceInk.app" 2>/dev/null || tru
 PERMISSIONS_RESET=false
 if [ "$AD_HOC_SIGNED" = true ] || [ "$OLD_REQUIREMENT" != "$NEW_REQUIREMENT" ]; then
     # The old grants no longer match the new build but still look switched on. Clear them so VoiceInk asks again.
-    tccutil reset Accessibility com.prakashjoshipax.VoiceInk >/dev/null 2>&1 || true
-    tccutil reset ScreenCapture com.prakashjoshipax.VoiceInk >/dev/null 2>&1 || true
+    tccutil reset Accessibility "$APP_ID" >/dev/null 2>&1 || true
+    tccutil reset ScreenCapture "$APP_ID" >/dev/null 2>&1 || true
     PERMISSIONS_RESET=true
 fi
 
 # "Update My Whisper…" in the app runs this installer from here.
-defaults write com.prakashjoshipax.VoiceInk MyWhisperRepoPath -string "$PWD"
+defaults write "$APP_ID" MyWhisperRepoPath -string "$PWD"
 
 echo "==> Setting up free local AI for meeting notes and text cleanup..."
 setup_local_ai() {
@@ -136,7 +139,7 @@ setup_local_ai() {
     echo "Downloading $model for ${ram_gb} GB of memory (one-time, a few GB)..."
     ollama pull "$model" || return 1
 
-    local domain="com.prakashjoshipax.VoiceInk"
+    local domain="$APP_ID"
     # Meeting notes always fall back to this local model.
     defaults write "$domain" OllamaSelectedModel -string "$model"
     defaults write "$domain" ollamaSelectedModel -string "$model"

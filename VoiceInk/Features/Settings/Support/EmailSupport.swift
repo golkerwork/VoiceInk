@@ -40,6 +40,10 @@ struct EmailSupport {
     }
 
     static func openSupportEmail() {
+        #if LOCAL_BUILD
+        MyWhisperLinks.openProblemReport()
+        return
+        #endif
         let body = generateSupportEmailBody()
 
         if let sharingService = NSSharingService(named: .composeEmail) {

@@ -260,6 +260,16 @@ struct LicenseManagementView: View {
                 openURL("https://tryvoiceink.com/recommended-models")
             }
 
+            #if LOCAL_BUILD
+            ResourceLinkRow(
+                title: "Source Code",
+                subtitle: "Free and open source (GPL-3)",
+                systemImage: "chevron.left.forwardslash.chevron.right",
+                tint: neutralIconColor
+            ) {
+                NSWorkspace.shared.open(MyWhisperLinks.sourceCode)
+            }
+            #else
             ResourceLinkRow(
                 title: "Affiliate Program",
                 subtitle: "Earn 30% from referrals",
@@ -268,6 +278,7 @@ struct LicenseManagementView: View {
             ) {
                 openURL("https://tryvoiceink.com/affiliate")
             }
+            #endif
 
             ResourceLinkRow(
                 title: "Documentation",
@@ -278,6 +289,7 @@ struct LicenseManagementView: View {
                 openURL("https://tryvoiceink.com/docs")
             }
 
+            #if !LOCAL_BUILD
             ResourceLinkRow(
                 title: "Videos & Guides",
                 subtitle: "Walkthroughs and product updates",
@@ -286,6 +298,7 @@ struct LicenseManagementView: View {
             ) {
                 openURL("https://www.youtube.com/@tryvoiceink/videos")
             }
+            #endif
 
             if isLicensed {
                 ResourceLinkRow(
@@ -294,7 +307,7 @@ struct LicenseManagementView: View {
                     systemImage: "list.bullet.clipboard.fill",
                     tint: neutralIconColor
                 ) {
-                    openURL("https://github.com/Beingpax/VoiceInk/releases")
+                    openURL(MyWhisperLinks.changelog)
                 }
             } else {
                 ResourceLinkRow(
@@ -307,6 +320,16 @@ struct LicenseManagementView: View {
                 }
             }
 
+            #if LOCAL_BUILD
+            ResourceLinkRow(
+                title: "Report a Problem",
+                subtitle: "Opens GitHub; system info is copied",
+                systemImage: "exclamationmark.bubble.fill",
+                tint: neutralIconColor
+            ) {
+                MyWhisperLinks.openProblemReport()
+            }
+            #else
             ResourceLinkRow(
                 title: "Report or Feedback",
                 subtitle: "Send a note or join Discord",
@@ -314,6 +337,7 @@ struct LicenseManagementView: View {
                 tint: neutralIconColor,
                 action: showReportPanel
             )
+            #endif
         }
     }
 
