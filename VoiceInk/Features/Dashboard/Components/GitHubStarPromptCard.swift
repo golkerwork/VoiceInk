@@ -33,7 +33,7 @@ struct GitHubStarPromptCard: View {
     private var askContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Help people discover VoiceInk")
+                Text("Help people discover My Whisper")
                     .font(.system(size: 14.5, weight: .bold))
                     .foregroundStyle(.primary)
 

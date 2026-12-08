@@ -74,14 +74,14 @@ struct DashboardHeroCard: View {
 
         switch headline {
         case .calculatingProgress:
-            highlightedValue = String(localized: "VoiceInk progress")
+            highlightedValue = String(localized: "My Whisper progress")
             text = AttributedString(localized: "Calculating \(highlightedValue).")
         case .startRecordingProgress:
-            highlightedValue = String(localized: "VoiceInk progress")
+            highlightedValue = String(localized: "My Whisper progress")
             text = AttributedString(localized: "Start recording to build \(highlightedValue).")
         case .savedTime(let value):
             highlightedValue = value
-            text = AttributedString(localized: "You have saved \(highlightedValue) with VoiceInk")
+            text = AttributedString(localized: "You have saved \(highlightedValue) with My Whisper")
         }
 
         text.font = Self.headlineFont
@@ -107,7 +107,7 @@ struct DashboardHeroCard: View {
             }
             .frame(width: 42, height: 42)
 
-            Text("Continue using VoiceInk to unlock stats and insights.")
+            Text("Continue using My Whisper to unlock stats and insights.")
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(DashboardMomentumBackground.headline)
                 .frame(maxWidth: 540, alignment: .leading)
