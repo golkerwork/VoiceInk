@@ -51,8 +51,9 @@ if ! command -v cmake >/dev/null 2>&1; then
     fi
 fi
 
-# Signing with a certificate asks for the login keychain password. When that password
-# isn't known, `touch ~/.voiceink-adhoc-signing` keeps every update on ad-hoc signing.
+# `~/.voiceink-adhoc-signing` makes Xcode skip the Apple Development certificate (its login keychain
+# password isn't known). The build is then re-signed below with the "My Whisper Local Signing"
+# certificate, which needs no login keychain password, so permissions still survive updates.
 ADHOC_MARKER="$HOME/.voiceink-adhoc-signing"
 if [ -f "$ADHOC_MARKER" ]; then
     export LOCAL_CODESIGN_IDENTITY="-"
