@@ -10,6 +10,7 @@ enum MyWhisperLinks {
     #else
     static let changelog = "https://github.com/Beingpax/VoiceInk/releases"
     #endif
+    static let latestRelease = URL(string: "https://github.com/golkerwork/VoiceInk/releases/latest")!
     static let license = URL(string: "https://github.com/golkerwork/VoiceInk/blob/my-whisper/LICENSE")!
 
     /// Copies system info for the report, then opens a new GitHub issue.
