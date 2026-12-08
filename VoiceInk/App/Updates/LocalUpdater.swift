@@ -13,14 +13,9 @@ enum LocalUpdater {
     @MainActor
     static func runInstaller() {
         guard let installer = installerURL() else {
-            logger.error("Install.command not found")
-            NotificationManager.shared.showNotification(
-                title: String(
-                    localized: "Couldn't find Install.command. Open your VoiceInk folder and double-click Install.command."
-                ),
-                type: .warning,
-                duration: 10
-            )
+            // Downloaded copies (the notarized DMG) have no source folder: send people to the latest release.
+            logger.notice("No Install.command; opening the releases page")
+            NSWorkspace.shared.open(MyWhisperLinks.latestRelease)
             return
         }
 
