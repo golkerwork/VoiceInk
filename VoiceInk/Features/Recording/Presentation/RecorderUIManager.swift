@@ -250,7 +250,7 @@ class RecorderUIManager: ObservableObject, RecorderPanelPresenting {
         } else {
             guard !DictationPauseController.shared.isPaused else {
                 NotificationManager.shared.showNotification(
-                    title: String(localized: "VoiceInk is paused. Resume it from the menu bar."),
+                    title: String(localized: "My Whisper is paused. Resume it from the menu bar."),
                     type: .info,
                     duration: 3
                 )

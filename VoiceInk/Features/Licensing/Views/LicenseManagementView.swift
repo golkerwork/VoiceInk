@@ -540,7 +540,7 @@ private struct ReportFeedbackBottomPanel: View {
         ZStack(alignment: .topTrailing) {
             VStack(spacing: 20) {
                 VStack(spacing: 18) {
-                    Text("Thank you for using VoiceInk")
+                    Text("Thank you for using My Whisper")
                         .font(.system(size: 24, weight: .semibold))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

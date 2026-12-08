@@ -94,7 +94,7 @@ if [ "$AD_HOC_SIGNED" = true ]; then
 fi
 
 echo "==> Installing to /Applications..."
-osascript -e 'quit app "VoiceInk"' >/dev/null 2>&1 || true
+osascript -e 'quit app id "com.prakashjoshipax.VoiceInk"' >/dev/null 2>&1 || true
 sleep 1
 rm -rf "/Applications/VoiceInk.app"
 ditto "$HOME/Downloads/VoiceInk.app" "/Applications/VoiceInk.app"

@@ -37,7 +37,7 @@ struct MenuBarView: View {
 
             Divider()
 
-            Button("Quit VoiceInk") {
+            Button("Quit My Whisper") {
                 NSApplication.shared.terminate(nil)
             }
         }
@@ -51,7 +51,7 @@ struct MenuBarView: View {
             .disabled(pauseController.isPaused)
 
             Toggle(
-                "Pause VoiceInk",
+                "Pause My Whisper",
                 isOn: Binding(
                     get: { pauseController.isPaused },
                     set: { pauseController.setPaused($0) }
@@ -175,7 +175,7 @@ struct MenuBarView: View {
             }
             .disabled(!updaterViewModel.canCheckForUpdates)
 
-            Button("Quit VoiceInk") {
+            Button("Quit My Whisper") {
                 NSApplication.shared.terminate(nil)
             }
         }

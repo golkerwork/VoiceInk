@@ -10,7 +10,7 @@ enum MeetingNotesError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noAudioRecorded:
-            return String(localized: "No audio was recorded. Check that VoiceInk can record the screen and system audio.")
+            return String(localized: "No audio was recorded. Check that My Whisper can record the screen and system audio.")
         }
     }
 }
