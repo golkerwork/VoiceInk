@@ -1,18 +1,18 @@
 import SwiftUI
 
 enum AppTheme {
-    /// Dark, minimal palette: near-black layers, hairline borders, and one violet accent.
+    /// Apple-like, minimal palette: soft layered surfaces, hairline borders, and one violet accent.
     enum Palette {
-        static let background = dynamic(light: 0xF4F4F8, dark: 0x0E0E12)
-        static let sidebar = dynamic(light: 0xECECF1, dark: 0x121217)
-        static let surface = dynamic(light: 0xFFFFFF, dark: 0x18181F)
-        static let surfaceRaised = dynamic(light: 0xEEEEF2, dark: 0x22222C)
-        static let surfaceHigh = dynamic(light: 0xE4E4EA, dark: 0x2C2C38)
-        static let border = dynamic(light: 0xD4D4DC, dark: 0x2E2E3A)
-        static let textSecondary = dynamic(light: 0x6B6B7B, dark: 0x9D9DAA)
-        static let accent = dynamic(light: 0x6C5CE7, dark: 0x7B6CF0)
+        static let background = dynamic(light: 0xF5F5F7, dark: 0x0E0E11)
+        static let sidebar = dynamic(light: 0xECECF0, dark: 0x16161B)
+        static let surface = dynamic(light: 0xFFFFFF, dark: 0x1C1C22)
+        static let surfaceRaised = dynamic(light: 0xF0F0F4, dark: 0x26262E)
+        static let surfaceHigh = dynamic(light: 0xE6E6EC, dark: 0x30303A)
+        static let border = dynamic(light: 0xE3E3E8, dark: 0x2C2C35)
+        static let textSecondary = dynamic(light: 0x62626B, dark: 0xA6A6B0)
+        static let accent = dynamic(light: 0x6C5CE7, dark: 0x8577F2)
         /// Accent for text, icons and thin strokes, which need more contrast than fills.
-        static let accentText = dynamic(light: 0x5A4BD1, dark: 0xA29BFE)
+        static let accentText = dynamic(light: 0x5546D6, dark: 0xB3ABFF)
         static let recorder = Color(nsColor: NSColor(srgbHex: 0x101015))
         static let teal = dynamic(light: 0x00A8A3, dark: 0x00CEC9)
         static let amber = dynamic(light: 0xC9901E, dark: 0xFDCB6E)
@@ -58,7 +58,7 @@ enum AppTheme {
     }
 
     enum Selection {
-        static let fill = Palette.accent.opacity(0.16)
+        static let fill = Palette.accent.opacity(0.18)
         static let border = Palette.accent.opacity(0.45)
         static let foreground = Palette.accentText
     }
@@ -96,18 +96,27 @@ enum AppTheme {
     }
 
     enum Sidebar {
-        static let dashboard = Color(nsColor: .systemOrange)
-        static let meetings = Color(nsColor: .systemTeal)
-        static let modes = Color(nsColor: .systemIndigo)
-        static let models = Color(nsColor: .systemBrown)
-        static let audio = Color(nsColor: .systemPink)
-        static let dictionary = Color(nsColor: .systemBlue)
-        static let transcribeAudio = Color(red: 0.86, green: 0.32, blue: 0.27)
-        static let fallback = Color(nsColor: .systemGray)
-        static let license = Color(nsColor: .systemGreen)
+        // Icon tiles are deep enough for a white glyph to stay readable in both appearances.
+        static let dashboard = Color(nsColor: NSColor(srgbHex: 0xD9660B))
+        static let meetings = Color(nsColor: NSColor(srgbHex: 0x0E8FA3))
+        static let modes = Color(nsColor: NSColor(srgbHex: 0x5E5CE6))
+        static let models = Color(nsColor: NSColor(srgbHex: 0x9A6B3F))
+        static let audio = Color(nsColor: NSColor(srgbHex: 0xD6336C))
+        static let dictionary = Color(nsColor: NSColor(srgbHex: 0x0A72E0))
+        static let transcribeAudio = Color(nsColor: NSColor(srgbHex: 0xD94F45))
+        static let fallback = Color(nsColor: NSColor(srgbHex: 0x6E6E73))
+        static let license = Color(nsColor: NSColor(srgbHex: 0x1F9D55))
         static let tile = Palette.surfaceRaised
         static let tileForeground = Palette.textSecondary
         static let selectedTile = Palette.accent
+    }
+
+    enum Shadow {
+        /// Soft lift for cards on the light appearance; dark surfaces separate by tone instead.
+        static let card = Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return isDark ? .clear : NSColor.black.withAlphaComponent(0.07)
+        })
     }
 
     enum Waveform {
@@ -143,7 +152,7 @@ enum AppTheme {
 
     enum Radius {
         static let control: CGFloat = 14
-        static let card: CGFloat = 12
+        static let card: CGFloat = 16
         static let pill: CGFloat = 22
     }
 }

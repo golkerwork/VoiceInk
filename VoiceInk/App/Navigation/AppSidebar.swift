@@ -18,16 +18,69 @@ struct AppSidebar: View {
 
     private var sidebarContent: some View {
         VStack(spacing: 0) {
+            sidebarHeader
+                .padding(.top, 12)
+                .padding(.bottom, 10)
+
             sidebarSection(ViewType.primaryItems)
-                .padding(.top, 10)
 
             Spacer(minLength: 16)
 
             sidebarSection(ViewType.secondaryItems)
-                .padding(.bottom, 14)
+                .padding(.bottom, 10)
+
+            #if LOCAL_BUILD
+                localOnlyBadge
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 14)
+            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+
+    private var sidebarHeader: some View {
+        HStack(spacing: 9) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(AppTheme.Palette.accent)
+                Image(systemName: "waveform")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 28, height: 28)
+
+            Text(verbatim: "My Whisper")
+                .font(.system(size: 14.5, weight: .semibold))
+                .lineLimit(1)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 18)
+        .accessibilityElement(children: .combine)
+    }
+
+    #if LOCAL_BUILD
+        /// The local build never sends audio or text to a cloud AI, so say it where people look every day.
+        private var localOnlyBadge: some View {
+            HStack(spacing: 7) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(AppTheme.Status.positive)
+                Text(verbatim: "100% on this Mac")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(AppTheme.Palette.textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 32)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(AppTheme.Palette.surfaceRaised)
+            )
+            .help("Transcription, cleanup and meeting notes all run on this Mac.")
+        }
+    #endif
 
     private var sidebarBackground: some View {
         AppTheme.Palette.sidebar
@@ -114,11 +167,24 @@ private extension ViewType {
         }
     }
 
-    // Dark, minimal look: icons sit on a quiet neutral tile, and only the selected page lights up in violet.
+    private var sidebarColor: Color {
+        switch self {
+        case .dashboard: return AppTheme.Sidebar.dashboard
+        case .meetings: return AppTheme.Sidebar.meetings
+        case .modes: return AppTheme.Sidebar.modes
+        case .transcribeAudio: return AppTheme.Sidebar.transcribeAudio
+        case .history: return AppTheme.Sidebar.fallback
+        case .dictionary: return AppTheme.Sidebar.dictionary
+        case .models: return AppTheme.Sidebar.models
+        case .audio: return AppTheme.Sidebar.audio
+        case .settings: return AppTheme.Sidebar.fallback
+        case .license: return AppTheme.Sidebar.license
+        }
+    }
+
+    // Apple Settings style: every page keeps its own colored tile, and the selected row gets a soft violet fill.
     func sidebarIconStyle(isSelected: Bool) -> SidebarIconStyle {
-        isSelected
-            ? .init(background: AppTheme.Sidebar.selectedTile, foreground: .white)
-            : .init(background: AppTheme.Sidebar.tile, foreground: AppTheme.Sidebar.tileForeground)
+        .init(background: sidebarColor, foreground: .white)
     }
 }
 
@@ -164,18 +230,10 @@ private struct SidebarItemButton: View {
     private var rowBackground: some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(rowBackgroundColor)
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(rowBorderColor, lineWidth: 1)
-            }
     }
 
     private var rowBackgroundColor: Color {
         isSelected ? AppTheme.Selection.fill : .clear
-    }
-
-    private var rowBorderColor: Color {
-        isSelected ? AppTheme.Selection.border.opacity(0.6) : .clear
     }
 }
 
@@ -193,6 +251,6 @@ private struct SidebarIconTile: View {
                 .symbolRenderingMode(.monochrome)
                 .foregroundStyle(style.foreground)
         }
-        .frame(width: 24, height: 24)
+        .frame(width: 26, height: 26)
     }
 }
