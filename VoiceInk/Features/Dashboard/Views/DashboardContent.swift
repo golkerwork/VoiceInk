@@ -5,6 +5,7 @@ import os
 
 struct DashboardContent: View {
     private let logger = Logger(subsystem: "com.prakashjoshipax.voiceink", category: "DashboardContent")
+    @ObservedObject private var localAISetup = LocalAISetupModel.shared
     private static let fallbackDisplayName = String(localized: "there")
     private static let displayNameFontSize: CGFloat = 28
     private static let displayNameFontWeight: NSFont.Weight = .bold
@@ -142,6 +143,13 @@ struct DashboardContent: View {
             licenseStatusMessage
 
             greetingHeader
+
+            #if LOCAL_BUILD
+                if localAISetup.shouldShowCard {
+                    LocalAISetupCard()
+                        .transition(.opacity)
+                }
+            #endif
 
             nameEditorDismissArea {
                 heroSection

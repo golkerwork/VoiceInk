@@ -57,6 +57,7 @@ struct ContentView: View {
         .frame(width: AppWindowLayout.width)
         .frame(minHeight: AppWindowLayout.minimumHeight)
         .tint(AppTheme.Palette.accent)
+        .checksLocalAISetup(aiService: aiService, enhancementService: enhancementService)
         .onAppear {
             logger.notice("ContentView appeared")
             WisprStyleSetup.applyIfNeeded(enhancementService: enhancementService, aiService: aiService)

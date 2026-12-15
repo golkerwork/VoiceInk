@@ -14,6 +14,12 @@ enum WisprStyleSetup {
             aiService.selectedProvider == .ollama
         else { return }
 
+        #if LOCAL_BUILD
+            // A downloaded copy has no local model until the first-run setup (LocalAISetupModel) picks one.
+            // Turning cleanup on before that would show a warning on every dictation.
+            guard defaults.string(forKey: "\(AIProvider.ollama.rawValue)SelectedModel") != nil else { return }
+        #endif
+
         let manager = ModeManager.shared
         guard let defaultMode = manager.configurations.first(where: \.isDefault) else { return }
         let modelName = aiService.currentModel
