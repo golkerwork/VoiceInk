@@ -99,8 +99,22 @@ APP_ID="com.golkerwork.mywhisper"
 osascript -e "quit app id \"$APP_ID\"" >/dev/null 2>&1 || true
 osascript -e 'quit app id "com.prakashjoshipax.VoiceInk"' >/dev/null 2>&1 || true
 sleep 1
-rm -rf "/Applications/VoiceInk.app"
-ditto "$HOME/Downloads/VoiceInk.app" "/Applications/VoiceInk.app"
+# Copy the new build next to the old one first, and only swap once the copy is complete,
+# so a failed copy never leaves you without an installed app.
+STAGED_APP="/Applications/.VoiceInk.app.installing"
+rm -rf "$STAGED_APP"
+if ! ditto "$HOME/Downloads/VoiceInk.app" "$STAGED_APP"; then
+    rm -rf "$STAGED_APP"
+    echo "Could not copy the new build into /Applications. Your current app was left as it was."
+    read -r -p "Press Return to close..."
+    exit 1
+fi
+rm -rf "/Applications/VoiceInk.app.previous"
+if [ -d "/Applications/VoiceInk.app" ]; then
+    mv "/Applications/VoiceInk.app" "/Applications/VoiceInk.app.previous"
+fi
+mv "$STAGED_APP" "/Applications/VoiceInk.app"
+rm -rf "/Applications/VoiceInk.app.previous"
 rm -rf "$HOME/Downloads/VoiceInk.app"
 xattr -cr "/Applications/VoiceInk.app"
 # Tell Finder and the Dock the app changed, so a new icon shows up right away.

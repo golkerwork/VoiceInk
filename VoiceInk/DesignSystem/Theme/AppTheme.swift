@@ -1,18 +1,21 @@
 import SwiftUI
 
 enum AppTheme {
-    /// Dark, minimal palette: near-black layers, hairline borders, and one violet accent.
+    /// Apple-style palette: the same soft neutrals macOS uses (light and dark follow the system),
+    /// hairline separators, and one violet brand accent with a bright gradient for highlights.
     enum Palette {
-        static let background = dynamic(light: 0xF4F4F8, dark: 0x0E0E12)
-        static let sidebar = dynamic(light: 0xECECF1, dark: 0x121217)
-        static let surface = dynamic(light: 0xFFFFFF, dark: 0x18181F)
-        static let surfaceRaised = dynamic(light: 0xEEEEF2, dark: 0x22222C)
-        static let surfaceHigh = dynamic(light: 0xE4E4EA, dark: 0x2C2C38)
-        static let border = dynamic(light: 0xD4D4DC, dark: 0x2E2E3A)
-        static let textSecondary = dynamic(light: 0x6B6B7B, dark: 0x9D9DAA)
-        static let accent = dynamic(light: 0x6C5CE7, dark: 0x7B6CF0)
+        static let background = dynamic(light: 0xF5F5F7, dark: 0x1C1C1E)
+        static let sidebar = dynamic(light: 0xEDEDF0, dark: 0x232326)
+        static let surface = dynamic(light: 0xFFFFFF, dark: 0x2C2C2E)
+        static let surfaceRaised = dynamic(light: 0xF2F2F7, dark: 0x3A3A3C)
+        static let surfaceHigh = dynamic(light: 0xE5E5EA, dark: 0x48484A)
+        static let border = dynamic(light: 0xE3E3E8, dark: 0x3A3A3D)
+        static let textSecondary = dynamic(light: 0x6E6E73, dark: 0x98989D)
+        static let accent = dynamic(light: 0x6C5CE7, dark: 0x7D6EF2)
         /// Accent for text, icons and thin strokes, which need more contrast than fills.
         static let accentText = dynamic(light: 0x5A4BD1, dark: 0xA29BFE)
+        /// Second brand stop for gradients: a clear, bright indigo-pink.
+        static let accentGlow = dynamic(light: 0xA66CFF, dark: 0xB48CFF)
         static let recorder = Color(nsColor: NSColor(srgbHex: 0x101015))
         static let teal = dynamic(light: 0x00A8A3, dark: 0x00CEC9)
         static let amber = dynamic(light: 0xC9901E, dark: 0xFDCB6E)
@@ -28,6 +31,12 @@ enum AppTheme {
 
     enum Accent {
         static let primary = Palette.accent
+        /// Brand gradient used on primary buttons and the selected sidebar tile.
+        static let gradient = LinearGradient(
+            colors: [Palette.accent, Palette.accentGlow],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
         static let fillSubtle = primary.opacity(0.10)
         static let fill = primary.opacity(0.14)
         static let fillStrong = primary.opacity(0.28)
@@ -108,6 +117,9 @@ enum AppTheme {
         static let tile = Palette.surfaceRaised
         static let tileForeground = Palette.textSecondary
         static let selectedTile = Palette.accent
+        static let settings = Color(nsColor: .systemGray)
+        static let history = Color(nsColor: .systemPurple)
+        static let selectedRow = Color.primary.opacity(0.08)
     }
 
     enum Waveform {
@@ -143,8 +155,15 @@ enum AppTheme {
 
     enum Radius {
         static let control: CGFloat = 14
-        static let card: CGFloat = 12
+        static let card: CGFloat = 14
         static let pill: CGFloat = 22
+    }
+
+    /// Soft, Apple-like elevation for cards instead of heavy outlines.
+    enum Shadow {
+        static let card = Color.black.opacity(0.06)
+        static let cardRadius: CGFloat = 8
+        static let cardY: CGFloat = 2
     }
 }
 

@@ -29,20 +29,21 @@ struct AppSidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    // Translucent, like the sidebar in Finder, Mail and System Settings.
     private var sidebarBackground: some View {
-        AppTheme.Palette.sidebar
+        VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
             .ignoresSafeArea(.container, edges: .top)
     }
 
     private var sidebarDivider: some View {
         Rectangle()
             .fill(AppTheme.Palette.border)
-            .frame(width: 1)
+            .frame(width: 0.5)
             .ignoresSafeArea(.container, edges: .top)
     }
 
     private func sidebarSection(_ items: [ViewType]) -> some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 2) {
             ForEach(items) { viewType in
                 SidebarItemButton(
                     viewType: viewType,
@@ -114,11 +115,24 @@ private extension ViewType {
         }
     }
 
-    // Dark, minimal look: icons sit on a quiet neutral tile, and only the selected page lights up in violet.
+    /// Each page has its own clear color, like the icons in System Settings.
+    var tint: Color {
+        switch self {
+        case .dashboard: return AppTheme.Sidebar.dashboard
+        case .meetings: return AppTheme.Sidebar.meetings
+        case .modes: return AppTheme.Sidebar.modes
+        case .transcribeAudio: return AppTheme.Sidebar.transcribeAudio
+        case .history: return AppTheme.Sidebar.history
+        case .dictionary: return AppTheme.Sidebar.dictionary
+        case .models: return AppTheme.Palette.accent
+        case .audio: return AppTheme.Sidebar.audio
+        case .settings: return AppTheme.Sidebar.settings
+        case .license: return AppTheme.Sidebar.license
+        }
+    }
+
     func sidebarIconStyle(isSelected: Bool) -> SidebarIconStyle {
-        isSelected
-            ? .init(background: AppTheme.Sidebar.selectedTile, foreground: .white)
-            : .init(background: AppTheme.Sidebar.tile, foreground: AppTheme.Sidebar.tileForeground)
+        .init(background: tint, foreground: .white)
     }
 }
 
@@ -141,15 +155,15 @@ private struct SidebarItemButton: View {
                 )
 
                 Text(viewType.title)
-                    .font(.system(size: 13.5, weight: isSelected ? .semibold : .medium))
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
 
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(isSelected ? Color.primary : AppTheme.Palette.textSecondary)
+            .foregroundStyle(Color.primary.opacity(isSelected ? 1 : 0.85))
             .padding(.leading, 8)
             .padding(.trailing, 10)
-            .frame(height: 38)
+            .frame(height: 34)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(rowBackground)
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -171,11 +185,11 @@ private struct SidebarItemButton: View {
     }
 
     private var rowBackgroundColor: Color {
-        isSelected ? AppTheme.Selection.fill : .clear
+        isSelected ? AppTheme.Sidebar.selectedRow : .clear
     }
 
     private var rowBorderColor: Color {
-        isSelected ? AppTheme.Selection.border.opacity(0.6) : .clear
+        .clear
     }
 }
 
@@ -185,14 +199,15 @@ private struct SidebarIconTile: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(style.background)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(style.background.gradient)
+                .shadow(color: style.background.opacity(0.25), radius: 1.5, y: 0.5)
 
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .symbolRenderingMode(.monochrome)
                 .foregroundStyle(style.foreground)
         }
-        .frame(width: 24, height: 24)
+        .frame(width: 22, height: 22)
     }
 }

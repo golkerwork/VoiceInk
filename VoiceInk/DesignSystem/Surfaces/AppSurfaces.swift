@@ -5,15 +5,16 @@ struct AppCardBackground: View {
     var cornerRadius: CGFloat = 12
 
     var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(AppTheme.Surface.card)
             .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
                         isSelected ? AppTheme.Selection.border : AppTheme.Border.subtle,
-                        lineWidth: isSelected ? 1.5 : 1
+                        lineWidth: isSelected ? 1.5 : 0.75
                     )
             )
+            .shadow(color: AppTheme.Shadow.card, radius: AppTheme.Shadow.cardRadius, y: AppTheme.Shadow.cardY)
     }
 }
 
@@ -28,19 +29,20 @@ struct AppMaterialCardBackground: View {
     }
 
     static func lineWidth(for isSelected: Bool) -> CGFloat {
-        isSelected ? 1.5 : 1
+        isSelected ? 1.5 : 0.75
     }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(Self.fill)
             .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
                         Self.border(for: isSelected),
                         lineWidth: Self.lineWidth(for: isSelected)
                     )
             )
+            .shadow(color: AppTheme.Shadow.card, radius: AppTheme.Shadow.cardRadius, y: AppTheme.Shadow.cardY)
     }
 }
 

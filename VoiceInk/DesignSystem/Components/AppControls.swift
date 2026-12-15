@@ -86,15 +86,30 @@ private struct AppActionButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(foregroundColor)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 16)
             .frame(height: 32)
-            .background(backgroundColor)
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(background)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .strokeBorder(borderColor, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(borderColor, lineWidth: 0.75)
             }
-            .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.45)
+            .shadow(color: shadowColor, radius: 6, y: 2)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.45)
+            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: configuration.isPressed)
+    }
+
+    @ViewBuilder
+    private var background: some View {
+        switch kind {
+        case .primary: AppTheme.Accent.gradient
+        default: backgroundColor
+        }
+    }
+
+    private var shadowColor: Color {
+        kind == .primary && isEnabled ? AppTheme.Accent.shadow : .clear
     }
 
     private var foregroundColor: Color {
@@ -116,7 +131,7 @@ private struct AppActionButtonStyle: ButtonStyle {
     private var borderColor: Color {
         switch kind {
         case .secondary: AppTheme.Border.control
-        case .primary: AppTheme.Accent.border
+        case .primary: Color.white.opacity(0.18)
         case .destructive: Color.white.opacity(0.14)
         }
     }
@@ -161,7 +176,8 @@ struct AppScreenHeader<Trailing: View>: View {
         HStack {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.system(size: 26, weight: .bold))
+                    .tracking(-0.3)
                     .foregroundColor(.primary)
 
                 if let infoMessage {
