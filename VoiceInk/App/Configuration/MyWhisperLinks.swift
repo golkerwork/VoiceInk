@@ -3,6 +3,9 @@ import Foundation
 
 /// Public links for My Whisper. GPL-3 requires offering the source to everyone who gets the app.
 enum MyWhisperLinks {
+    /// "owner/name" of the public repository, for the gh CLI.
+    static let repositorySlug = "golkerwork/VoiceInk"
+    static let repository = URL(string: "https://github.com/golkerwork/VoiceInk")!
     static let sourceCode = URL(string: "https://github.com/golkerwork/VoiceInk/tree/my-whisper")!
     static let reportProblem = URL(string: "https://github.com/golkerwork/VoiceInk/issues/new")!
     #if LOCAL_BUILD

@@ -1,8 +1,12 @@
 import Foundation
 
-// Stars the VoiceInk repo via the gh CLI when available, since GUI apps don't inherit shell PATH.
+// Stars the app's repo via the gh CLI when available, since GUI apps don't inherit shell PATH.
 enum GitHubCLIStarService {
-    private static let repoSlug = "Beingpax/VoiceInk"
+    #if LOCAL_BUILD
+        private static let repoSlug = MyWhisperLinks.repositorySlug
+    #else
+        private static let repoSlug = "Beingpax/VoiceInk"
+    #endif
 
     enum RemoteStarState {
         case starred

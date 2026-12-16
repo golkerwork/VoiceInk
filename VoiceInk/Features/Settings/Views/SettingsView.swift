@@ -317,6 +317,41 @@ struct SettingsView: View {
             Section("Diagnostics") {
                 DiagnosticsSettingsView()
             }
+
+            #if LOCAL_BUILD
+                Section {
+                    LabeledContent("Version") {
+                        Text(verbatim: Self.appVersion)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+
+                    LabeledContent("Source Code") {
+                        Button("Open on GitHub") {
+                            NSWorkspace.shared.open(MyWhisperLinks.sourceCode)
+                        }
+                    }
+
+                    LabeledContent("Report a Problem") {
+                        Button("Report") {
+                            MyWhisperLinks.openProblemReport()
+                        }
+                        .help("Opens a new report on GitHub. Your system info is copied so you can paste it in.")
+                    }
+
+                    LabeledContent("License") {
+                        Button("GNU GPL v3") {
+                            NSWorkspace.shared.open(MyWhisperLinks.license)
+                        }
+                    }
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text(
+                        "My Whisper is free software based on VoiceInk by Prakash Joshi. You can share and change it under the GNU General Public License v3. It comes with no warranty."
+                    )
+                }
+            #endif
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -336,6 +371,15 @@ struct SettingsView: View {
             Text("Your language change will take full effect after you quit and reopen My Whisper.")
         }
     }
+
+    #if LOCAL_BUILD
+        private static var appVersion: String {
+            let info = Bundle.main.infoDictionary
+            let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+            let build = info?["CFBundleVersion"] as? String ?? "?"
+            return "\(version) (\(build))"
+        }
+    #endif
 
     private static let defaultCancelRecordingShortcut = Shortcut.key(
         keyCode: UInt16(kVK_Escape),
