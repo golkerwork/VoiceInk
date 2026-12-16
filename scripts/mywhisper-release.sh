@@ -3,8 +3,9 @@
 # stapled, and packed in a DMG on your Desktop. Uses the same local-only build as Install.command.
 #
 # One-time setup (see `./scripts/mywhisper-release.sh setup`):
-#   1. A "Developer ID Application" certificate in your login keychain (Xcode > Settings > Accounts >
-#      Manage Certificates > + > Developer ID Application).
+#   1. A "Developer ID Application" certificate, either in the private My Whisper signing keychain
+#      (no login keychain password needed) or in your login keychain (Xcode > Settings >
+#      Apple Accounts > Manage Certificates > + > Developer ID Application).
 #   2. Notarization credentials saved in the keychain under the profile name below.
 #
 # Usage: ./scripts/mywhisper-release.sh setup   # once
@@ -19,9 +20,20 @@ WORK_DIR="$PWD/.release-build"
 APP_NAME="VoiceInk.app"            # what make local produces
 PUBLIC_APP_NAME="My Whisper.app"   # what people see in the DMG and Applications
 VOLUME_NAME="My Whisper"
+# Same private keychain as scripts/local-signing.sh.
+SIGNING_KEYCHAIN="$HOME/Library/Keychains/mywhisper-signing.keychain-db"
+SIGNING_PASSWORD_FILE="$HOME/.mywhisper/signing-password"
 
 log() { printf '==> %s\n' "$*"; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+# The private signing keychain locks again after a restart. Open it with its saved password so
+# codesign never stops to ask for one.
+unlock_signing_keychain() {
+    [ -f "$SIGNING_KEYCHAIN" ] && [ -s "$SIGNING_PASSWORD_FILE" ] || return 0
+    security unlock-keychain -p "$(cat "$SIGNING_PASSWORD_FILE")" "$SIGNING_KEYCHAIN" 2>/dev/null \
+        || log "Could not unlock the My Whisper signing keychain; macOS may ask for a password while signing."
+}
 
 developer_identity() {
     security find-identity -v -p codesigning 2>/dev/null \
@@ -32,8 +44,9 @@ team_id_of() { sed -n 's/.*(\([A-Z0-9]\{10\}\))$/\1/p' <<<"$1"; }
 
 setup() {
     local identity team apple_id
+    unlock_signing_keychain
     identity="$(developer_identity)"
-    [ -n "$identity" ] || fail "No \"Developer ID Application\" certificate found. In Xcode: Settings > Accounts > your Apple ID > Manage Certificates > + > Developer ID Application. Then run this again."
+    [ -n "$identity" ] || fail "No \"Developer ID Application\" certificate found. In Xcode: Settings > Apple Accounts > your Apple ID > Manage Certificates > + > Developer ID Application. Then run this again."
     team="$(team_id_of "$identity")"
     log "Found: $identity"
     printf 'Your Apple ID email: '
@@ -68,6 +81,7 @@ notarize() {
 
 release() {
     local identity version dmg
+    unlock_signing_keychain
     identity="$(developer_identity)"
     [ -n "$identity" ] || fail "No Developer ID Application certificate. Run: ./scripts/mywhisper-release.sh setup"
     xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
