@@ -15,7 +15,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NOTARY_PROFILE="${MYWHISPER_NOTARY_PROFILE:-MyWhisper-Notary}"
-ENTITLEMENTS="$PWD/VoiceInk/VoiceInk.local.entitlements"
+# The public download uses stricter entitlements than Install.command builds: library validation
+# stays on, because every part of the app is signed with the same Developer ID.
+ENTITLEMENTS="$PWD/VoiceInk/VoiceInk.release.entitlements"
 WORK_DIR="$PWD/.release-build"
 APP_NAME="VoiceInk.app"            # what make local produces
 PUBLIC_APP_NAME="My Whisper.app"   # what people see in the DMG and Applications
@@ -58,13 +60,36 @@ setup() {
 }
 
 sign_app() {
-    local app="$1" identity="$2"
+    local app="$1" identity="$2" xpc
     # Nested code first, keeping each part's own identifier and entitlements, then the app itself.
     codesign --force --deep --options runtime --timestamp \
         --preserve-metadata=identifier,entitlements,flags --sign "$identity" "$app"
+    # The app's own helper (VoiceInkRefineXPC) is built with the app's entitlements. It needs none of
+    # them (no microphone, screen or debugger access), so sign it again with no entitlements at all.
+    for xpc in "$app"/Contents/XPCServices/*.xpc; do
+        [ -d "$xpc" ] || continue
+        codesign --force --options runtime --timestamp --sign "$identity" "$xpc"
+    done
     codesign --force --options runtime --timestamp \
         --entitlements "$ENTITLEMENTS" --sign "$identity" "$app"
     codesign --verify --deep --strict --verbose=2 "$app"
+    check_entitlements "$app"
+}
+
+# Stops the release if any program in the app can be attached to by a debugger (get-task-allow,
+# which Apple's notarization also rejects) or may load code signed by someone else.
+check_entitlements() {
+    local app="$1" file bad=0
+    while IFS= read -r -d '' file; do
+        file -b "$file" | grep -q 'Mach-O' || continue
+        if codesign -d --entitlements - --xml "$file" 2>/dev/null \
+            | grep -Eq 'get-task-allow|disable-library-validation'; then
+            printf 'error: %s has a debug or unsigned-code entitlement\n' "${file#"$app"/}" >&2
+            bad=1
+        fi
+    done < <(find "$app" -type f -perm -u+x -print0)
+    [ "$bad" -eq 0 ] || fail "Unsafe entitlements found (listed above). Nothing was sent to Apple."
+    log "Entitlements check passed: no debug or unsigned-code settings."
 }
 
 notarize() {
